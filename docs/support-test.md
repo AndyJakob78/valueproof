@@ -155,7 +155,7 @@ What it shows:
 - **With code checks only, the judge's "2–6% lower" understated the gap.** A person preferred the strong model's reply on 16 of 20 tickets. A small gap that shows on almost every ticket loses almost every pair.
 - **The judge and the person disagreed on which replies had real mistakes.** In check 1 the person marked 3, the judge 2; only one was marked by both. Two of the person's three (assumed facts, a carrier trace for a parcel that had already arrived) got lower scores from the judge but no hard-failure flag.
 - **The policy check closes most of the gap.** With it, the cheap setup was as good or better on 13 of 20 tickets. The reply that assumed facts was sent to the rescuer this time.
-- **It missed one kind of mistake twice:** offering a carrier trace for a parcel that has already arrived. Neither the policy check nor the judge caught it. That is the next line for whoever owns the check to add.
+- **It missed one kind of mistake twice:** offering a carrier trace for a parcel that has already arrived. Neither the policy check nor the judge caught it. The policy allowed it: §2 says "after 7 working days we open a trace" and not "only while the parcel is missing". So the fix is one line in the policy, not in the check.
 
 **Read with care:** one reviewer, 20 tickets, and the two checks used replies from different runs (the tickets are the same, the texts are not). It shows the direction, not exact rates. Per-pair verdicts: [human check](data/support-test-human-check.json).
 

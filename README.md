@@ -68,7 +68,7 @@ A playbook and a small open-source Python package:
 | + a mid-size model as the rescuer (one run) | not checked by a person | none occurred in that run | 5% lower | 87% cheaper | about as fast |
 
 - **The LLM judge looked kinder than the person.** "2–6% lower" sounded close; a person preferred the top-tier model almost every time. The judge and the person agreed on only one of the three real mistakes the person found with rules in code alone. Check the judge too.
-- **The mistake that got past the check twice:** offering a carrier trace for a parcel that had already arrived. That is the next line for the PM to add to the check.
+- **The mistake that got past the check twice:** offering a carrier trace for a parcel that had already arrived. The check read each reply against the policy, and the policy allowed it: it said "after 7 working days we open a trace" and not "only while the parcel is missing". So the fix is one line in the policy, not in the check.
 
 → [Full support test](https://github.com/AndyJakob78/valueproof/blob/main/docs/support-test.md), with the lever ledger, check ratings and raw data.
 
