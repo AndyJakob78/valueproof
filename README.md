@@ -6,13 +6,13 @@
 
 **Same cheap model, different check: 4 of 20 good replies with code rules, 13 of 20 with the PM's acceptance criteria, still about 70% cheaper.**
 
-The same cheap model answered 40 support tickets twice, with two different eval checks. A frontier model stepped in whenever the check failed. Then a person compared 20 of the replies blind with the frontier model's own replies.
+The same cheap model answered 40 support tickets twice, with two different eval checks. A top-tier model stepped in whenever the check failed. Then a person compared 20 of the replies blind with the top-tier model's own replies.
 
 | | Eval check: rules in code only | Eval check: the PM's acceptance criteria, in plain language |
 |---|---|---|
-| **Replies as good as the frontier model's** (blind human review, 20 tickets) | ❌ **4 of 20** | ✅ **13 of 20** |
+| **Replies as good as the top-tier model's** (blind human review, 20 tickets) | ❌ **4 of 20** | ✅ **13 of 20** |
 | **Serious mistakes that reached the customer** | 3 of 20 | 2 of 20 |
-| **Cost vs. the frontier model alone** | 82–92% cheaper | 69–73% cheaper |
+| **Cost vs. the top-tier model alone** | 82–92% cheaper | 69–73% cheaper |
 | **Verdict** | Biggest saving, worse outcomes: less value | **Higher value, for a somewhat smaller saving** |
 
 Claude Haiku 5.5 answers first, Claude Opus 5.5 steps in; compared with Opus 5.5 alone. The check in plain language is one more call, so replies were 10–35% slower than Opus alone; a mid-size model as the rescuer made it as fast as Opus again (one run). **So choose the eval check first, then the model.**
@@ -32,7 +32,7 @@ The two sides often work apart. Engineering and FinOps bring token cost down; pr
 
 **Today:** the PM writes acceptance criteria → engineering builds → a user acceptance test checks a sample, late → failures go back to engineering, who guess what "right" means.
 
-**With an eval check:** the PM writes the acceptance criteria once, with the source that defines "right" → they run on every answer at runtime; an answer that fails goes to the frontier model before the user sees it → before shipping, a blind review measures how good the check is.
+**With an eval check:** the PM writes the acceptance criteria once, with the source that defines "right" → they run on every answer at runtime; an answer that fails goes to the top-tier model before the user sees it → before shipping, a blind review measures how good the check is.
 
 Each acceptance criterion becomes two kinds of check, and most tasks need both:
 
@@ -45,14 +45,14 @@ Each acceptance criterion becomes two kinds of check, and most tasks need both:
 
 Two things to know:
 
-- **The check in plain language has a price:** one more call on every answer, so about twice the cost of rules in code and 10–35% slower than the frontier model alone. A mid-size rescuer, or checking only the topics the PM marks as high-risk, won the speed back in our test.
+- **The check in plain language has a price:** one more call on every answer, so about twice the cost of rules in code and 10–35% slower than the top-tier model alone. A mid-size rescuer, or checking only the topics the PM marks as high-risk, won the speed back in our test.
 - **The blind review doesn't go away; its job changes.** It now tests the check. Ours found a mistake the check had missed twice. Where a wrong answer can hurt someone, such as a vehicle warning or a medical or legal answer, don't let a model write it at all: show fixed, approved text.
 
 ## What Valueproof is
 
 A playbook and a small open-source Python package:
 
-- **An LLM cascade.** A cheap model answers first; a frontier model steps in only when the answer fails an eval check. The technique is not new ([FrugalGPT](https://github.com/stanford-futuredata/FrugalGPT)); this repo calls it *Scout & Rescue*.
+- **An LLM cascade.** A cheap model answers first; a top-tier model steps in only when the answer fails an eval check. The technique is not new ([FrugalGPT](https://github.com/stanford-futuredata/FrugalGPT)); this repo calls it *Scout & Rescue*.
 - **A test before you ship:** your current setup against the cheaper one, on a fixed set of your own real requests (taken from your logs), with a blind review by an LLM judge or a person.
 - **A measure of the check itself:** what it caught, what it missed, how many false alarms, what it cost.
 - **Cost per usable outcome,** with failed and rescued attempts counted.
@@ -67,7 +67,7 @@ A playbook and a small open-source Python package:
 | + an eval check in plain language | ✅ 13 of 20 | caught the one in its run; 2 of 20 got past it in the human review | 3.5–4.9% lower | 69–73% cheaper | 10–35% slower |
 | + a mid-size model as the rescuer (one run) | not checked by a person | none occurred in that run | 5% lower | 87% cheaper | about as fast |
 
-- **The LLM judge looked kinder than the person.** "2–6% lower" sounded close; a person preferred the frontier model almost every time. The judge and the person agreed on only one of the three real mistakes the person found with rules in code alone. Check the judge too.
+- **The LLM judge looked kinder than the person.** "2–6% lower" sounded close; a person preferred the top-tier model almost every time. The judge and the person agreed on only one of the three real mistakes the person found with rules in code alone. Check the judge too.
 - **The mistake that got past the check twice:** offering a carrier trace for a parcel that had already arrived. That is the next line for the PM to add to the check.
 
 → [Full support test](https://github.com/AndyJakob78/valueproof/blob/main/docs/support-test.md), with the lever ledger, check ratings and raw data.
@@ -103,7 +103,7 @@ def check(reply):
 out = scout_and_rescue(
     f"Reply to this support ticket, following this policy:\n{POLICY}\n\nTicket: {ticket}",
     scout=claude("claude-haiku-5-5"),               # the cheap model answers first
-    rescue=claude("claude-opus-5-5"),               # the frontier model runs only if the check fails
+    rescue=claude("claude-opus-5-5"),               # the top-tier model runs only if the check fails
     check=check,
 )
 print(out.path, out.cost_usd)                       # "scout" or "rescue", and what the answers cost
@@ -122,7 +122,7 @@ valueproof compare my_test.py --live --max-spend 5  # the full test; stops start
 
 `compare` runs every setup on every request in the same moment and prints:
 
-- **cost per usable outcome**, average and median cost, time, and how often the frontier model ran
+- **cost per usable outcome**, average and median cost, time, and how often the top-tier model ran
 - **blind-review quality**, with hard failures counted separately so no average can hide them
 - **check quality:** how many of the judge's hard failures each eval check caught, missed, and how many false alarms it raised
 - **the lever ledger:** each change against the setup it changes, your estimate written down before the test, and a keep-or-drop verdict
@@ -135,9 +135,9 @@ To rate a new eval check on replies you already paid for, without running the mo
 
 ## When it fits
 
-It fits when your product sends many requests to a frontier model, most of them routine, and you can say what a usable answer is: support replies, data extraction, document summaries, search and research assistants, code review, code migration (does it compile, do the tests pass).
+It fits when your product sends many requests to a top-tier model, most of them routine, and you can say what a usable answer is: support replies, data extraction, document summaries, search and research assistants, code review, code migration (does it compile, do the tests pass).
 
-Be careful where a wrong answer carries legal, money or safety risk. Measure your eval check against a blind review first, or keep that step on the frontier model until the check catches the mistakes that matter.
+Be careful where a wrong answer carries legal, money or safety risk. Measure your eval check against a blind review first, or keep that step on the top-tier model until the check catches the mistakes that matter.
 
 ## How this differs from other tools
 
@@ -164,7 +164,7 @@ The old package name `ai-mixed-model-cost-optimization` still installs and pulls
 
 ## Terms
 
-- **LLM cascade / Scout & Rescue:** a cheap model (the scout) answers first; a frontier model (the rescuer) runs only when the answer fails an eval check.
+- **LLM cascade / Scout & Rescue:** a cheap model (the scout) answers first; a top-tier model (the rescuer) runs only when the answer fails an eval check.
 - **Eval check:** judges one answer at runtime and decides whether the rescuer runs. A rule in code, or a cheap model asked in plain language with a reference.
 - **Eval:** the fixed test before shipping: real requests, the eval checks, and a blind review, run the same way for every change.
 - **Blind review:** answers scored on a fixed rubric without knowing which setup wrote them, by an LLM judge or a person.
