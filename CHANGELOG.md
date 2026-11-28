@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.2
+No code changes. The README says "top-tier model" instead of "frontier model", so PyPI shows the same wording as GitHub.
+
 ## 0.6.1
 No code changes. The README is rewritten so PyPI shows the current version:
 - It leads with the outcome: in a blind human review, the same cheap model was as good as the frontier model on 4 of 20 tickets with rules in code only, and on 13 of 20 with the PM's acceptance criteria as a check in plain language.
